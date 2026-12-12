@@ -1,3 +1,9 @@
+## v1.15.5 (2026-12-12) — Tier-0 static routes in the CLI
+
+Choose Tier-0 or Tier-1 with `--gateway-type` on the static-route CLI. Tier-1 remains the default and the existing `--tier1` option still works. Dry runs show the selected policy path without making a write. The existing approval checks continue to apply. Release checks used synthetic clients.
+
+中文：静态路由 CLI 可通过 `--gateway-type` 选择 Tier-0 或 Tier-1，默认仍为 Tier-1，原 `--tier1` 选项继续有效。预览显示实际选择的策略路径且不写入，原确认要求继续适用。本次验证使用合成客户端。
+
 ## v1.15.4 (2026-11-19) — Compatible MCP result contracts
 
 Use shared offset continuation calculations and offset-aware envelopes where applicable. Requires vmware-policy>=1.26.0. Tool names, arguments, defaults and confirmation checks are unchanged.
