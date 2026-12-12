@@ -7,6 +7,7 @@ from rich.table import Table
 from vmware_nsx import cli
 from vmware_nsx.cli._base import (
     ConfigOption,
+    GatewayTypeOption,
     LimitOption,
     OffsetOption,
     TargetOption,
@@ -106,14 +107,15 @@ def networking_list_static_routes(
     tier1_id: str,
     limit: LimitOption = 50,
     offset: OffsetOption = 0,
+    gateway_type: GatewayTypeOption = "tier1",
     target: TargetOption = None,
     config: ConfigOption = None,
 ) -> None:
-    """List static routes on a Tier-1 gateway."""
+    """List static routes on a Tier-0 or Tier-1 gateway."""
     from vmware_nsx.ops.networking import list_static_routes
 
     client, _ = cli._get_connection(target, config)
-    _result = list_static_routes(client, tier1_id, limit=limit, offset=offset)
+    _result = list_static_routes(client, tier1_id, gateway_type=gateway_type, limit=limit, offset=offset)
     routes = _result["items"]
     table = Table(title=f"Static Routes on '{tier1_id}' ({len(routes)})")
     table.add_column("ID", style="cyan")

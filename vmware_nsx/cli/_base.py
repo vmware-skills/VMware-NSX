@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import functools
 from pathlib import Path
-from typing import Annotated, Any, Callable, TypeVar
+from typing import Annotated, Any, Callable, Literal, TypeVar
 
 import typer
 from rich.console import Console
@@ -53,6 +53,10 @@ LimitOption = Annotated[
 OffsetOption = Annotated[
     int,
     typer.Option("--offset", help="Rows to skip; the next-page offset is printed below the table"),
+]
+GatewayTypeOption = Annotated[
+    Literal["tier0", "tier1"],
+    typer.Option("--gateway-type", help="Gateway type: tier0 or tier1 (default: tier1)"),
 ]
 
 

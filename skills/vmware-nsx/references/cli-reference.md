@@ -137,10 +137,11 @@ vmware-nsx networking bgp-neighbors tier0-gw
 
 ### `networking list-static-routes`
 
-List static routes on a Tier-1 gateway.
+List static routes on a Tier-0 or Tier-1 gateway.
 
 ```bash
 vmware-nsx networking list-static-routes app-t1
+vmware-nsx networking list-static-routes tier0-gw --gateway-type tier0
 ```
 
 ### `networking list-ip-pools`
@@ -385,25 +386,28 @@ vmware-nsx nat delete-rule --tier1 app-t1 --rule-id snat-1
 
 ### `route create-static`
 
-Create a static route on a Tier-1 gateway.
+Create a static route on a Tier-0 or Tier-1 gateway.
 
 ```bash
 vmware-nsx route create-static --tier1 app-t1 --route-id r1 --network 10.0.0.0/8 --next-hop 10.10.1.254
+vmware-nsx route create-static --tier1 tier0-gw --gateway-type tier0 --route-id r1 --network 10.0.0.0/8 --next-hop 10.10.1.254
 ```
 
 | Option | Required | Description |
 |--------|:--------:|-------------|
-| `--tier1` | Yes | Tier-1 gateway ID |
+| `--tier1` | Yes | Gateway ID (Tier-0 or Tier-1, per `--gateway-type`) |
 | `--route-id` | Yes | Static route ID |
 | `--network` | Yes | Destination CIDR |
 | `--next-hop` | Yes | Next hop IP address |
+| `--gateway-type` | No | `tier0` or `tier1` (default: `tier1`) |
 
 ### `route delete-static`
 
-Delete a static route (destructive).
+Delete a static route (destructive). `--gateway-type` selects `tier0` or `tier1` (default: `tier1`).
 
 ```bash
 vmware-nsx route delete-static --tier1 app-t1 --route-id r1
+vmware-nsx route delete-static --tier1 tier0-gw --gateway-type tier0 --route-id r1
 ```
 
 ---
