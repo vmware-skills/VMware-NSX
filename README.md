@@ -2,6 +2,18 @@
 
 # VMware-NSX
 
+<!-- weekly-highlights:2026-12-07:start -->
+## This week — 7–13 December 2026
+
+Based on main and published releases at the time of this update.
+
+- Released 1.15.5: static-route create/delete/list CLI commands can explicitly select Tier-0 or Tier-1 gateways, including correct dry-run paths.
+- Tier-1 remains the default and the existing --tier1 gateway-ID option is retained. The MCP/ops capability already existed; this closes the CLI gap.
+- Contract and mocked checks passed; no new live NSX API validation is claimed.
+
+See [release notes](RELEASE_NOTES.md) for details.
+<!-- weekly-highlights:2026-12-07:end -->
+
 <a id="readme-overview"></a>
 
 Inspect and manage VMware NSX networking through focused tools.
