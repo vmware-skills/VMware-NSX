@@ -1271,6 +1271,21 @@ This release tracks vmware-pilot v1.5.17 (new `investigate_alert` template + `re
 
 # Release Notes
 
+<!-- weekly-highlights:2026-12-07:start -->
+## This week — 7–13 December 2026
+
+Based on main and published releases at the time of this update.
+
+- Released 1.15.5: static-route create/delete/list CLI commands can explicitly select Tier-0 or Tier-1 gateways, including correct dry-run paths.
+- Tier-1 remains the default and the existing --tier1 gateway-ID option is retained. The MCP/ops capability already existed; this closes the CLI gap.
+- Contract and mocked checks passed; no new live NSX API validation is claimed.
+
+### 中文
+
+- 发布 1.15.5：静态路由创建、删除与列表 CLI 可显式选择 Tier-0 或 Tier-1，并生成正确的 dry-run 路径。
+- 默认仍为 Tier-1，保留已有 --tier1 网关 ID 参数。MCP 与 ops 原已支持该能力，本次补齐 CLI。
+- 契约与模拟检查通过，不宣称新增真实 NSX API 验收。
+<!-- weekly-highlights:2026-12-07:end -->
 
 ## v1.4.6 — 2026-04-06
 

@@ -2,6 +2,18 @@
 
 # VMware-NSX
 
+<!-- weekly-highlights:2026-12-07:start -->
+## 本周更新 — 2026 年 12 月 7–13 日
+
+以下区分截至本次更新时的主线改动与已发布内容。
+
+- 发布 1.15.5：静态路由创建、删除与列表 CLI 可显式选择 Tier-0 或 Tier-1，并生成正确的 dry-run 路径。
+- 默认仍为 Tier-1，保留已有 --tier1 网关 ID 参数。MCP 与 ops 原已支持该能力，本次补齐 CLI。
+- 契约与模拟检查通过，不宣称新增真实 NSX API 验收。
+
+详见[发布说明](RELEASE_NOTES.md)。
+<!-- weekly-highlights:2026-12-07:end -->
+
 <a id="readme-overview"></a>
 
 通过专业工具调查和管理 VMware NSX 网络。
