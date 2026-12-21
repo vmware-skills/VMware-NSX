@@ -9,7 +9,7 @@
 
 维护者: Wei Zhou · [zhouwei008@gmail.com](mailto:zhouwei008@gmail.com)
 
-社区维护的开源项目，非 VMware 或 Broadcom 官方产品。
+社区开源项目，与 VMware/Broadcom 无隶属、认可或赞助关系。VMware/NSX 为 Broadcom 商标；[源码采用 MIT 许可证](https://github.com/vmware-skills/VMware-NSX)。
 
 [概述](#readme-overview) · [快速开始](#readme-quick-start) · [MCP 配置](#readme-mcp-configuration) · [能力与工作流](#readme-capabilities-and-workflows) · [安全与审计](#readme-safety-and-audit) · [故障排查](#readme-troubleshooting) · [配套 Skills](#readme-companion-skills) · [参考资料](#readme-reference) · [许可证](#readme-license)
 
