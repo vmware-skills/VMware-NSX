@@ -219,7 +219,7 @@ Use `--dry-run` to preview any write command first.
 #### Check Network Health
 
 1. Manager status: `vmware-nsx health manager-status`
-2. Transport nodes: `vmware-nsx inventory list-transport-nodes` to resolve node IDs (the list API has no runtime status and shows `n/a` in the Status column), then `health transport-node-status <id>` for each node you need to judge — flag nodes down ≥ 5 min; transient blips are normal
+2. Transport nodes: `vmware-nsx inventory list-transport-nodes` to resolve node IDs (the list normally omits runtime status and shows `n/a` when missing; API-supplied status is retained), then `health transport-node-status <id>` for each node you need to judge — flag nodes down ≥ 5 min; transient blips are normal
 3. Edge clusters: `vmware-nsx inventory list-edge-clusters`, then `vmware-nsx health edge-cluster-status <id>` (requests `source=realtime`, required by NSX 9.1.2)
 4. Alarms: `vmware-nsx health alarms --severity HIGH` (exact-match filter; query each severity separately). Alarm times are epoch milliseconds in the API payload; the CLI renders them as local `YYYY-MM-DD HH:MM:SS` and escapes free text.
 
@@ -252,7 +252,7 @@ Use `--dry-run` to preview any write command first.
 
 **Fabric**
 - `list_transport_zones` — list transport zones (OVERLAY / VLAN)
-- `list_transport_nodes` — list transport nodes with node type; the NSX list API omits runtime status (the CLI shows `n/a` when absent), so use `get_transport_node_status` / `vmware-nsx health transport-node-status <id>` for a node's actual status
+- `list_transport_nodes` — list transport nodes with node type; the NSX list API normally omits runtime status (API-supplied status is retained) (the CLI shows `n/a` when absent), so use `get_transport_node_status` / `vmware-nsx health transport-node-status <id>` for a node's actual status
 - `list_edge_clusters` — list edge clusters with member count and deployment type
 
 **Health**

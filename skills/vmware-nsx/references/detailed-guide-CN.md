@@ -278,7 +278,7 @@ vmware-nsx-mcp
 
 **Fabric 清单**
 - `list_transport_zones` — 列出传输区域（OVERLAY / VLAN）
-- `list_transport_nodes` — 列出传输节点及类型；NSX 列表 API 不返回运行状态，CLI 的 Status 列在缺失时显示 `n/a`，需用 `get_transport_node_status` / `vmware-nsx health transport-node-status <id>` 查询实际状态
+- `list_transport_nodes` — 列出传输节点及类型；NSX 列表 API 通常不返回运行状态（源已提供的状态保留），CLI 的 Status 列在缺失时显示 `n/a`，需用 `get_transport_node_status` / `vmware-nsx health transport-node-status <id>` 查询实际状态
 - `list_edge_clusters` — 列出 Edge 集群及成员数、部署类型
 
 **健康与排障**

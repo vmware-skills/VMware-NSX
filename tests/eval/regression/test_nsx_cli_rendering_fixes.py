@@ -205,3 +205,26 @@ def test_list_transport_nodes_shows_supplied_status() -> None:
     assert "UP" in result.output
     assert "DEGRADED" in result.output
     assert "n/a" not in result.output
+
+
+def test_new_list_cells_preserve_rich_markup_as_literal_text() -> None:
+    client = _FakeClient({
+        '/policy/api/v1/infra/tier-0s': [{
+            'id': 't0', 'display_name': 'test', 'ha_mode': 'ACTIVE_ACTIVE',
+            'transit_subnets': ['[/bold]'],
+        }],
+    })
+    result = _invoke(['inventory', 'list-tier0s'], client)
+    assert result.exit_code == 0, result.output
+    assert '[/bold]' in result.output
+
+
+def test_api_transport_status_is_literal_text_not_markup() -> None:
+    client = _FakeClient({
+        '/api/v1/transport-nodes': [{
+            'id': 'tn', 'display_name': 'test', 'status': '[/bold]',
+        }],
+    })
+    result = _invoke(['inventory', 'list-transport-nodes'], client)
+    assert result.exit_code == 0, result.output
+    assert '[/bold]' in result.output

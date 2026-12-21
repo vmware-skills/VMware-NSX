@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from rich.markup import escape
 from rich.table import Table
 
 from vmware_nsx import cli
@@ -77,8 +78,8 @@ def inventory_list_segments(
         table.add_row(
             s["id"],
             s["display_name"],
-            segment_type,
-            _format_subnets(s.get("subnet")),
+            escape(str(segment_type)),
+            escape(_format_subnets(s.get("subnet"))),
             f"[{state_style}]{s['admin_state']}[/]",
             str(s.get("port_count", "-")),
         )
@@ -128,7 +129,7 @@ def inventory_list_tier0s(
             gw["id"],
             gw["display_name"],
             gw.get("ha_mode", "-"),
-            _format_values(gw.get("transit_subnets")),
+            escape(_format_values(gw.get("transit_subnets"))),
         )
     console.print(table)
     print_next_page(_result)
@@ -243,7 +244,7 @@ def inventory_list_transport_nodes(
         raw_status = str(n.get("status") or "").strip()
         status = raw_status if raw_status and raw_status.upper() != "UNKNOWN" else "n/a"
         style = "green" if status.upper() == "UP" else "red" if status.upper() == "DOWN" else "yellow"
-        table.add_row(n["id"], n["display_name"], n.get("node_type", "-"), f"[{style}]{status}[/]")
+        table.add_row(n["id"], n["display_name"], n.get("node_type", "-"), f"[{style}]{escape(status)}[/]")
     console.print(table)
     print_next_page(_result)
 

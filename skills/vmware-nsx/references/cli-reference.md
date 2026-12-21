@@ -94,7 +94,7 @@ vmware-nsx inventory list-transport-zones
 
 ### `inventory list-transport-nodes`
 
-List all transport nodes with node type. The NSX list API omits runtime status,
+List all transport nodes with node type. The NSX list API normally omits runtime status (API-supplied status is retained),
 so the `Status` column shows `n/a` when a row carries none; use
 `health transport-node-status <node-id>` for a node's actual status, tunnels and pNICs.
 
