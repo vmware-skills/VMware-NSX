@@ -28,7 +28,7 @@ compatibility: >
 
 > Self-test: [guide](https://github.com/vmware-skills/marketplace/blob/main/MODEL_FIT_SELF_TEST.md).
 
-> **Disclaimer**: Community project, unaffiliated with and neither endorsed nor sponsored by VMware or Broadcom. VMware and NSX are Broadcom trademarks. [MIT source](https://github.com/vmware-skills/VMware-NSX).
+> **Disclaimer**: Community project; no affiliation, endorsement or sponsorship from VMware/Broadcom. VMware/NSX are Broadcom trademarks. [MIT source](https://github.com/vmware-skills/VMware-NSX).
 
 VMware NSX networking management — 33 MCP tools for segments, gateways, NAT, routing, and IPAM.
 
