@@ -2,9 +2,11 @@
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Annotated
 
 import typer
+from rich.markup import escape
 from rich.table import Table
 
 from vmware_nsx import cli
@@ -19,6 +21,26 @@ from vmware_nsx.cli._base import (
     health_app,
 )
 from vmware_policy import audited
+
+
+def _cell(value: object) -> str:
+    """Escape free text before passing it to Rich table markup."""
+    if value is None or value == "":
+        return "-"
+    return escape(str(value))
+
+
+def _format_alarm_time(value: object) -> str:
+    """Render NSX epoch-millisecond timestamps as local readable time."""
+    if isinstance(value, bool) or value is None:
+        return "-"
+    if isinstance(value, (int, float)):
+        try:
+            return datetime.fromtimestamp(value / 1000).strftime("%Y-%m-%d %H:%M:%S")
+        except (OSError, OverflowError, ValueError):
+            return str(value)
+    text = str(value).strip()
+    return text or "-"
 
 
 @health_app.command("alarms")
@@ -53,14 +75,14 @@ def health_alarms(
     table.add_column("Entity")
     table.add_column("Time")
     for a in alarms:
-        sev = a.get("severity", "UNKNOWN")
+        sev = str(a.get("severity") or "UNKNOWN")
         sev_style = "red" if sev == "CRITICAL" else "yellow" if sev == "WARNING" else "white"
         table.add_row(
-            f"[{sev_style}]{sev}[/]",
-            a.get("feature_name", "-"),
-            a.get("description", "-"),
-            a.get("entity_id", "-"),
-            a.get("last_reported_time", "-"),
+            f"[{sev_style}]{_cell(sev)}[/]",
+            _cell(a.get("feature_name", "-")),
+            _cell(a.get("description", "-")),
+            _cell(a.get("entity_id", "-")),
+            _cell(_format_alarm_time(a.get("last_reported_time", "-"))),
         )
     console.print(table)
     print_next_page(_result)

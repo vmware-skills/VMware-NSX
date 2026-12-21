@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from rich.markup import escape
 from rich.table import Table
 
 from vmware_nsx import cli
@@ -16,6 +17,34 @@ from vmware_nsx.cli._base import (
     inventory_app,
 )
 from vmware_policy import audited
+
+
+def _format_values(values: object) -> str:
+    """Join list-valued API fields into one table cell, or ``-`` when empty."""
+    if isinstance(values, (list, tuple, set)):
+        parts = [str(v) for v in values if v is not None and str(v) != ""]
+        return ", ".join(parts) or "-"
+    if values is None or values == "":
+        return "-"
+    return str(values)
+
+
+def _format_subnets(subnets: object) -> str:
+    """Render segment subnets as gateway (network) pairs for the table."""
+    if not isinstance(subnets, list):
+        return _format_values(subnets)
+    parts: list[str] = []
+    for subnet in subnets:
+        if isinstance(subnet, dict):
+            gateway = subnet.get("gateway", "")
+            network = subnet.get("network", "")
+            if gateway and network:
+                parts.append(f"{gateway} ({network})")
+            elif gateway or network:
+                parts.append(str(gateway or network))
+        elif subnet:
+            parts.append(str(subnet))
+    return ", ".join(parts) or "-"
 
 
 @inventory_app.command("list-segments")
@@ -36,17 +65,21 @@ def inventory_list_segments(
     table = Table(title=f"Segments ({len(segments)})")
     table.add_column("ID", style="cyan")
     table.add_column("Display Name")
-    table.add_column("VLAN / Overlay")
+    table.add_column("Type / VLAN")
     table.add_column("Subnet")
     table.add_column("Admin State")
     table.add_column("Ports", justify="right")
     for s in segments:
         state_style = "green" if s["admin_state"] == "UP" else "red"
+        segment_type = s.get("type", "-")
+        vlan_ids = _format_values(s.get("vlan_ids"))
+        if vlan_ids != "-":
+            segment_type = f"{segment_type} (VLAN {vlan_ids})"
         table.add_row(
             s["id"],
             s["display_name"],
-            s["type"],
-            s.get("subnet", "-"),
+            escape(str(segment_type)),
+            escape(_format_subnets(s.get("subnet"))),
             f"[{state_style}]{s['admin_state']}[/]",
             str(s.get("port_count", "-")),
         )
@@ -92,7 +125,12 @@ def inventory_list_tier0s(
     table.add_column("HA Mode")
     table.add_column("Transit Subnets")
     for gw in gateways:
-        table.add_row(gw["id"], gw["display_name"], gw.get("ha_mode", "-"), gw.get("transit_subnets", "-"))
+        table.add_row(
+            gw["id"],
+            gw["display_name"],
+            gw.get("ha_mode", "-"),
+            escape(_format_values(gw.get("transit_subnets"))),
+        )
     console.print(table)
     print_next_page(_result)
 
@@ -203,9 +241,10 @@ def inventory_list_transport_nodes(
     table.add_column("Node Type")
     table.add_column("Status")
     for n in nodes:
-        status = n.get("status", "UNKNOWN")
-        style = "green" if status == "UP" else "red" if status == "DOWN" else "yellow"
-        table.add_row(n["id"], n["display_name"], n.get("node_type", "-"), f"[{style}]{status}[/]")
+        raw_status = str(n.get("status") or "").strip()
+        status = raw_status if raw_status and raw_status.upper() != "UNKNOWN" else "n/a"
+        style = "green" if status.upper() == "UP" else "red" if status.upper() == "DOWN" else "yellow"
+        table.add_row(n["id"], n["display_name"], n.get("node_type", "-"), f"[{style}]{escape(status)}[/]")
     console.print(table)
     print_next_page(_result)
 

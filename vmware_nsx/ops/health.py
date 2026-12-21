@@ -168,7 +168,10 @@ def get_edge_cluster_status(client: NsxClient, cluster_id: str) -> dict:
     Returns:
         Dict with overall cluster status and per-member status.
     """
-    data = client.get(f"/api/v1/edge-clusters/{cluster_id}/status")
+    data = client.get(
+        f"/api/v1/edge-clusters/{cluster_id}/status",
+        params={"source": "realtime"},
+    )
     members = data.get("member_status", [])
     return {
         "cluster_id": cluster_id,

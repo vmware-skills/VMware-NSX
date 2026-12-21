@@ -276,6 +276,11 @@ def list_transport_nodes(
 ) -> dict:
     """List transport nodes (ESXi hosts, Edge nodes; bounded to ``limit``).
 
+    The NSX list endpoint currently omits runtime status, so rows normally carry
+    no ``status`` field and the CLI shows ``n/a`` in that column (a status the
+    API does supply is passed through). Use ``get_transport_node_status`` for
+    one node's status, tunnels and pNICs.
+
     Returns the family result envelope; ``total`` carries ``result_count``.
 
     ``limit`` is a page size, 1..1000 (default 50); 0 and negatives are
@@ -303,19 +308,21 @@ def list_transport_nodes(
                 ip_spec = switches[0].get("ip_assignment_spec", {})
                 ip_addresses = ip_spec.get("ip_list", [])
 
-        result.append(
-            {
-                "id": sanitize(n.get("id", "")),
-                "display_name": sanitize(n.get("display_name", "")),
-                # Top-level resource_type is always "TransportNode";
-                # the node kind lives in node_deployment_info.
-                "node_type": (n.get("node_deployment_info") or {}).get(
-                    "resource_type", ""
-                ),
-                "ip_addresses": ip_addresses,
-                "maintenance_mode": n.get("maintenance_mode", "DISABLED"),
-            }
-        )
+        row = {
+            "id": sanitize(n.get("id", "")),
+            "display_name": sanitize(n.get("display_name", "")),
+            # Top-level resource_type is always "TransportNode";
+            # the node kind lives in node_deployment_info.
+            "node_type": (n.get("node_deployment_info") or {}).get(
+                "resource_type", ""
+            ),
+            "ip_addresses": ip_addresses,
+            "maintenance_mode": n.get("maintenance_mode", "DISABLED"),
+        }
+        raw_status = n.get("status")
+        if raw_status:
+            row["status"] = sanitize(str(raw_status))
+        result.append(row)
     return page_envelope(result, limit=limit, offset=offset, total=total.value)
 
 

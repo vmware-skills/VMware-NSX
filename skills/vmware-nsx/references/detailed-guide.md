@@ -219,9 +219,9 @@ Use `--dry-run` to preview any write command first.
 #### Check Network Health
 
 1. Manager status: `vmware-nsx health manager-status`
-2. Transport nodes: `vmware-nsx health transport-nodes`
-3. Edge clusters: `vmware-nsx health edge-clusters`
-4. Alarms: `vmware-nsx health alarms --severity HIGH` (exact-match filter; query each severity separately)
+2. Transport nodes: `vmware-nsx inventory list-transport-nodes` to resolve node IDs (the list normally omits runtime status and shows `n/a` when missing; API-supplied status is retained), then `health transport-node-status <id>` for each node you need to judge — flag nodes down ≥ 5 min; transient blips are normal
+3. Edge clusters: `vmware-nsx inventory list-edge-clusters`, then `vmware-nsx health edge-cluster-status <id>` (requests `source=realtime`, required by NSX 9.1.2)
+4. Alarms: `vmware-nsx health alarms --severity HIGH` (exact-match filter; query each severity separately). Alarm times are epoch milliseconds in the API payload; the CLI renders them as local `YYYY-MM-DD HH:MM:SS` and escapes free text.
 
 #### Troubleshoot VM Connectivity
 
@@ -243,6 +243,27 @@ Use `--dry-run` to preview any write command first.
 | Fabric | `list_transport_zones`, `list_transport_nodes`, `list_edge_clusters` | Read |
 | Health | `list_nsx_alarms` (per-severity, exact match), `get_transport_node_status`, `get_edge_cluster_status`, `get_nsx_manager_status` | Read |
 | Troubleshoot | `get_logical_port_status` (realized state of all ports on a segment), `get_segment_port_for_vm` (lookup by VM display name) | Read |
+
+**Segment**
+- `list_segments` — list all segments with type/VLAN, subnet, gateway and transport zone; list-valued fields are joined in the CLI table (e.g. `DISCONNECTED (VLAN 339)`)
+
+**Tier-0**
+- `list_tier0_gateways` — list Tier-0 gateways with HA mode and transit subnets (lists are comma-joined in the table)
+
+**Fabric**
+- `list_transport_zones` — list transport zones (OVERLAY / VLAN)
+- `list_transport_nodes` — list transport nodes with node type; the NSX list API normally omits runtime status (API-supplied status is retained) (the CLI shows `n/a` when absent), so use `get_transport_node_status` / `vmware-nsx health transport-node-status <id>` for a node's actual status
+- `list_edge_clusters` — list edge clusters with member count and deployment type
+
+**Health**
+- `list_nsx_alarms` — list active NSX alarms at one severity (exact match, not "and above"; query each severity separately); the CLI formats epoch-millisecond times as local readable time while MCP/ops keep the raw value
+- `get_transport_node_status` — transport node connectivity, tunnel and pNIC counts
+- `get_edge_cluster_status` — edge cluster member status (requests `source=realtime`, required by NSX 9.1.2)
+- `get_nsx_manager_status` — NSX Manager cluster health
+
+**Troubleshoot**
+- `get_logical_port_status` — realized state of all ports on a segment
+- `get_segment_port_for_vm` — find the segment a VM is attached to by display name
 
 Full per-tool endpoints and methods: `skills/vmware-nsx/references/capabilities.md`.
 
@@ -278,7 +299,8 @@ vmware-nsx ippool add-subnet tep-pool --start 192.168.100.10 --end 192.168.100.5
 
 # Health & Troubleshooting
 vmware-nsx health alarms --severity HIGH   # exact match: LOW | MEDIUM | HIGH | CRITICAL
-vmware-nsx health transport-nodes
+vmware-nsx health transport-node-status <node-id>
+vmware-nsx health edge-cluster-status <cluster-id>
 vmware-nsx health manager-status
 vmware-nsx troubleshoot vm-segment my-vm-01          # VM display name
 vmware-nsx troubleshoot port-status app-web-seg      # segment ID

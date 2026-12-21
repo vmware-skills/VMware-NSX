@@ -31,7 +31,9 @@ a remediation hint and exit with code 1 — no Python traceback.
 
 ### `inventory list-segments`
 
-List all network segments with type, subnet, admin state, and port count.
+List all network segments with type/VLAN, subnet, admin state, and port count.
+List-valued API fields are joined for the `Type / VLAN` and `Subnet` columns
+(for example `DISCONNECTED (VLAN 339)` and `10.10.11.254/24 (10.10.11.0/24)`).
 
 ```bash
 vmware-nsx inventory list-segments
@@ -52,7 +54,7 @@ vmware-nsx inventory get-segment app-web-seg
 
 ### `inventory list-tier0s`
 
-List all Tier-0 gateways with HA mode and transit subnets.
+List all Tier-0 gateways with HA mode and transit subnets (list values are comma-joined for the table).
 
 ```bash
 vmware-nsx inventory list-tier0s
@@ -92,7 +94,9 @@ vmware-nsx inventory list-transport-zones
 
 ### `inventory list-transport-nodes`
 
-List all transport nodes with node type and status.
+List all transport nodes with node type. The NSX list API normally omits runtime status (API-supplied status is retained),
+so the `Status` column shows `n/a` when a row carries none; use
+`health transport-node-status <node-id>` for a node's actual status, tunnels and pNICs.
 
 ```bash
 vmware-nsx inventory list-transport-nodes
@@ -170,7 +174,10 @@ vmware-nsx networking ip-pool-usage pool-01
 
 ### `health alarms`
 
-Show active NSX alarms at one severity (exact match, not "and above").
+Show active NSX alarms at one severity (exact match, not "and above"). Alarm
+times are epoch milliseconds in the API payload; the CLI renders them as local
+`YYYY-MM-DD HH:MM:SS` (MCP/ops keep the raw value) and escapes free text for the
+table.
 
 ```bash
 vmware-nsx health alarms
@@ -191,7 +198,7 @@ vmware-nsx health transport-node-status <node-id>
 
 ### `health edge-cluster-status`
 
-Check status of an edge cluster.
+Check status of an edge cluster (requests `source=realtime`, required by NSX 9.1.2).
 
 ```bash
 vmware-nsx health edge-cluster-status <cluster-id>
