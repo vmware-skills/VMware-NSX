@@ -1,3 +1,11 @@
+## v1.15.6 (2026-12-21) — Inventory and health text compatibility
+
+Render segment subnet/VLAN and gateway transit lists correctly, display alarm epoch-millisecond timestamps as local time, request realtime edge-cluster status, and label absent transport-node status n/a. Escape API text in the affected Rich cells. CLI formatting leaves raw ops/MCP values intact. The skill fits the 3000-word limit.
+
+Validation: synthetic red/green regressions, 715 local tests, exact-head CI and independent targeted review. The returned appliance observations retain their original installation-identity gaps; fresh final-package backend and native Windows replays remain pending.
+
+中文：修正 Segment 子网/VLAN 与网关 transit 列表显示、将告警毫秒时间戳显示为本地时间、请求实时 Edge Cluster 状态，缺失 Transport Node 状态显示 n/a；相关 Rich 单元格转义 API 文本，ops/MCP 原始值保留。Skill 正文满足3000词上限。已做合成红绿回归、715项本地测试、准确head CI和独立定点检查；原回传真机安装身份缺项保留，最终包新后端与原生 Windows 复验待做。
+
 ## v1.15.5 (2026-12-12) — Tier-0 static routes in the CLI
 
 Choose Tier-0 or Tier-1 with `--gateway-type` on the static-route CLI. Tier-1 remains the default and the existing `--tier1` option still works. Dry runs show the selected policy path without making a write. The existing approval checks continue to apply. Release checks used synthetic clients.
