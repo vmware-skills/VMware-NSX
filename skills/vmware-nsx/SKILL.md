@@ -122,7 +122,7 @@ Use it only when the request is explicitly about NSX (NSX-T / NSX 4.x, NSX Manag
 **Judgment**: don't just enumerate health endpoints — correlate them. The order below maps cause to symptom: if manager is down, transport nodes will look down too (false positive); fix top-down.
 
 1. `vmware-nsx health manager-status` — if **any** manager node is `DEGRADED` or `DOWN`, stop here and resolve before trusting downstream signals
-2. `vmware-nsx inventory list-transport-nodes` then `health transport-node-status <id>` for any node not `UP` — flag nodes down ≥ 5 min; transient blips are normal
+2. `vmware-nsx inventory list-transport-nodes` to resolve node IDs (the list API has no runtime status and shows `n/a` in the Status column), then `health transport-node-status <id>` for each node you need to judge — flag nodes down ≥ 5 min; transient blips are normal
 3. `vmware-nsx inventory list-edge-clusters` then `health edge-cluster-status <id>` — verify SR placement is balanced; one edge holding 80% of SRs is a single point of failure
 4. `vmware-nsx health alarms --severity HIGH` (repeat with `CRITICAL`) — severity filter is exact-match, not "and above"
 5. Cross-check with `vmware-monitor` for vSphere host events — a host losing connection to vCenter often masquerades as an NSX problem
@@ -185,7 +185,7 @@ All MCP tools accept an optional `target` parameter to select which NSX Manager 
 | | `create_ip_pool` | Write | Create a new IP address pool with allocation ranges |
 | | `delete_ip_pool` | Write | Permanently delete an IP address pool; refuses while IPs are allocated |
 | Fabric | `list_transport_zones` | Read | List transport zones with type (OVERLAY/VLAN) |
-| | `list_transport_nodes` | Read | List transport nodes with node type and status |
+| | `list_transport_nodes` | Read | List transport nodes with node type; runtime status is not in the list (CLI `n/a`), use `get_transport_node_status` |
 | | `list_edge_clusters` | Read | List edge clusters with member count and deployment type |
 | Health | `list_nsx_alarms` | Read | List active NSX alarms filtered by severity |
 | | `get_transport_node_status` | Read | Transport node connectivity and config status |
@@ -282,7 +282,7 @@ The BGP session is not established. Common causes:
 ### Transport node status "degraded"
 
 A transport node in degraded state has partial connectivity. Steps:
-1. Check `vmware-nsx health transport-nodes` for the specific failure reason
+1. Check `vmware-nsx health transport-node-status <node-id>` for the specific failure reason
 2. Common cause: tunnel endpoint (TEP) unreachable — verify underlay MTU (minimum 1600 for Geneve)
 3. Check NTP sync between NSX Manager and transport nodes
 4. If recently upgraded, verify the host switch config matches NSX Manager expectations

@@ -235,18 +235,18 @@ def list_transport_nodes(
     limit: int = 50,
     offset: int = 0,
 ) -> dict:
-    """[READ] List all transport nodes (ESXi hosts and Edge nodes) with type and status.
+    """[READ] List all transport nodes (ESXi hosts and Edge nodes) with node type.
 
-    Returns the result envelope; check `truncated` before calling it complete.
-    Page it: `limit` is the page size (1-1000, default 50; 0 or negative is
-    rejected), `offset` is how many rows to skip, and the response carries
-    `next_offset` — pass that back as `offset` and stop when it is null. Do not
-    loop on `truncated`: that says this page is not the whole collection, so it
-    stays true on the last page of a walk.
+    The NSX list endpoint omits runtime status, so rows normally carry no
+    status field (the CLI shows n/a). Returns the result envelope; check `truncated` before
+    calling it complete. Page it: `limit` is the page size (1-1000, default 50;
+    0 or negative is rejected), `offset` is how many rows to skip, and the
+    response carries `next_offset` — pass that back as `offset` and stop when
+    it is null. Do not loop on `truncated`: that says this page is not the
+    whole collection, so it stays true on the last page of a walk.
 
     Use this first to resolve a node_id, then get_transport_node_status for that
-    node's tunnels, controller connectivity and pNICs — the summary status here
-    does not explain why a node is degraded.
+    node's overall status, tunnels, controller connectivity and pNICs.
 
     Args:
         target: NSX Manager target from config (default if omitted).

@@ -241,14 +241,14 @@ vmware-nsx-mcp
 #### 工具说明
 
 **Segment**
-- `list_segments` — 列出所有 Segment，含类型、子网、网关、传输区域
+- `list_segments` — 列出所有 Segment，含类型/VLAN、子网、网关、传输区域；列表字段在 CLI 表格中拼接为文本（如 `DISCONNECTED (VLAN 339)`）
 - `get_segment` — 获取 Segment 详情，含端口和子网配置
 - `create_segment` — 创建 Overlay 或 VLAN Segment
 - `update_segment` — 更新 Segment 属性（描述、标签、DHCP）
 - `delete_segment` — 删除 Segment（检查已连接端口）
 
 **Tier-0 网关**
-- `list_tier0_gateways` — 列出所有 Tier-0 网关，含 HA 模式和 transit 子网
+- `list_tier0_gateways` — 列出所有 Tier-0 网关，含 HA 模式和 transit 子网（列表以逗号拼接展示）
 - `get_tier0_gateway` — 获取 Tier-0 详情：HA 模式、故障切换、transit 子网
 - `get_bgp_neighbors` — 获取 Tier-0 的 BGP 配置与邻居会话状态
 - `configure_tier0_bgp` — 在 Tier-0 的 locale-service 上配置 BGP（local AS、ECMP、inter-SR iBGP）
@@ -278,13 +278,13 @@ vmware-nsx-mcp
 
 **Fabric 清单**
 - `list_transport_zones` — 列出传输区域（OVERLAY / VLAN）
-- `list_transport_nodes` — 列出传输节点及类型、状态
+- `list_transport_nodes` — 列出传输节点及类型；NSX 列表 API 不返回运行状态，CLI 的 Status 列在缺失时显示 `n/a`，需用 `get_transport_node_status` / `vmware-nsx health transport-node-status <id>` 查询实际状态
 - `list_edge_clusters` — 列出 Edge 集群及成员数、部署类型
 
 **健康与排障**
-- `list_nsx_alarms` — 列出指定 severity 的活跃 NSX 告警（精确匹配，非"及以上"；需逐档查询）
+- `list_nsx_alarms` — 列出指定 severity 的活跃 NSX 告警（精确匹配，非"及以上"；需逐档查询）；CLI 把 epoch 毫秒时间显示为本地可读时间，MCP/ops 保留原始值
 - `get_transport_node_status` — 传输节点连接状态、隧道/pNIC 计数
-- `get_edge_cluster_status` — Edge 集群成员状态
+- `get_edge_cluster_status` — Edge 集群成员状态（请求 `source=realtime`，NSX 9.1.2 要求）
 - `get_nsx_manager_status` — NSX Manager 集群健康状态
 - `get_logical_port_status` — 按 Segment 查看全部端口的实现状态（attachment、realized bindings、传输节点）
 - `get_segment_port_for_vm` — 按 VM 显示名查找其连接的 Segment（经 /fabric/vifs）
@@ -303,8 +303,8 @@ vmware-nsx-mcp
 #### 检查网络健康
 
 1. Manager 状态：`vmware-nsx health manager-status`
-2. 传输节点：`vmware-nsx health transport-nodes`
-3. Edge 集群：`vmware-nsx health edge-clusters`
+2. 传输节点：先 `vmware-nsx inventory list-transport-nodes` 取节点 ID（列表不返回运行状态，Status 显示 `n/a`），再对需要检查的节点运行 `vmware-nsx health transport-node-status <id>`
+3. Edge 集群：先 `vmware-nsx inventory list-edge-clusters`，再运行 `vmware-nsx health edge-cluster-status <id>`（请求 `source=realtime`，NSX 9.1.2 要求）
 4. 告警：`vmware-nsx health alarms --severity HIGH`（精确匹配单一级别，需逐档查询）
 
 #### 排查 VM 连通性
@@ -346,7 +346,8 @@ vmware-nsx ippool add-subnet tep-pool --start 192.168.100.10 --end 192.168.100.5
 
 # 健康与排障
 vmware-nsx health alarms --severity HIGH   # 精确匹配：LOW | MEDIUM | HIGH | CRITICAL
-vmware-nsx health transport-nodes
+vmware-nsx health transport-node-status <node-id>
+vmware-nsx health edge-cluster-status <cluster-id>
 vmware-nsx health manager-status
 vmware-nsx troubleshoot vm-segment my-vm-01          # VM 显示名
 vmware-nsx troubleshoot port-status app-web-seg      # Segment ID
