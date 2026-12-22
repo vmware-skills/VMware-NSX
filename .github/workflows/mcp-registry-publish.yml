@@ -1,0 +1,57 @@
+name: Publish approved MCP Registry version
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: mcp-registry-approved-release
+  cancel-in-progress: false
+jobs:
+  publish:
+    if: github.repository == 'vmware-skills/VMware-NSX' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout approved release tag
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: v1.15.6
+          persist-credentials: false
+      - name: Verify approved source, namespace and published package
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import hashlib, json, pathlib, subprocess, tomllib, urllib.request
+          assert subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip() == '319cf1343202a147e693e7136db47546c11c2e7e'
+          s = json.loads(pathlib.Path('server.json').read_text())
+          assert s['name'] == 'io.github.vmware-skills/vmware-nsx'
+          assert s['repository']['url'] == 'https://github.com/vmware-skills/VMware-NSX'
+          assert s['version'] == '1.15.6'
+          assert len(s['packages']) == 1
+          p = s['packages'][0]
+          assert (p['registryType'], p['identifier'], p['version']) == ('pypi', 'vmware-nsx-mgmt', '1.15.6')
+          assert tomllib.loads(pathlib.Path('pyproject.toml').read_text())['project']['version'] == '1.15.6'
+          r = json.load(urllib.request.urlopen('https://pypi.org/pypi/vmware-nsx-mgmt/1.15.6/json', timeout=30))
+          assert r['info']['version'] == '1.15.6'
+          expected = {'vmware_nsx_mgmt-1.15.6-py3-none-any.whl': '9d8b247f3061d0c9f5e99ed47056651ad4a4b6cd3a169451fa8bec91fef09a85', 'vmware_nsx_mgmt-1.15.6.tar.gz': 'a92ea12cec2d2e4e2e12ad81740078258bd619ecc367ca9ff858b651f05cd2d3'}
+          actual = {f['filename']: f['digests']['sha256'] for f in r['urls'] if not f['yanked']}
+          assert actual == expected
+          print('Approved commit, server namespace/version and public PyPI artifact digests match')
+          PY
+      - name: Install fixed publisher
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --silent --show-error --output "$RUNNER_TEMP/publisher.tar.gz" 'https://github.com/modelcontextprotocol/registry/releases/download/v1.8.41/mcp-publisher_linux_amd64.tar.gz'
+          printf '%s  %s\n' '19c312e8ca959461cdcd66dd64439a0cbfba0ba0ad546faf9ab2b69d66955821' "$RUNNER_TEMP/publisher.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/publisher.tar.gz" -C "$RUNNER_TEMP" mcp-publisher
+      - name: Authenticate with repository OIDC
+        shell: bash
+        run: '"$RUNNER_TEMP/mcp-publisher" login github-oidc'
+      - name: Publish approved server
+        shell: bash
+        run: '"$RUNNER_TEMP/mcp-publisher" publish'
