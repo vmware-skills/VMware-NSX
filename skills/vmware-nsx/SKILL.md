@@ -30,7 +30,7 @@ compatibility: >
 
 > **Disclaimer**: Community project; no affiliation, endorsement or sponsorship from VMware/Broadcom. VMware/NSX are Broadcom trademarks. [MIT source](https://github.com/vmware-skills/VMware-NSX).
 
-VMware NSX networking management — 33 MCP tools for segments, gateways, NAT, routing, and IPAM.
+VMware NSX networking management — 33 [MCP](https://github.com/vmware-skills/marketplace/blob/main/docs/mcp-guide.md) tools for segments, gateways, NAT, routing, and IPAM.
 
 > Domain-focused networking skill for NSX-T / NSX 4.x Policy API.
 > **Companion skills**: [vmware-nsx-security](https://github.com/vmware-skills/VMware-NSX-Security) (DFW/firewall), [vmware-aiops](https://github.com/vmware-skills/VMware-AIops) (VM lifecycle), [vmware-monitor](https://github.com/vmware-skills/VMware-Monitor) (read-only monitoring), [vmware-storage](https://github.com/vmware-skills/VMware-Storage) (iSCSI/vSAN), [vmware-vks](https://github.com/vmware-skills/VMware-VKS) (Tanzu Kubernetes), [vmware-aria](https://github.com/vmware-skills/VMware-Aria) (metrics/alerts/capacity), [vmware-avi](https://github.com/vmware-skills/VMware-AVI) (AVI/ALB/AKO), [vmware-harden](https://github.com/vmware-skills/VMware-Harden) (compliance baselines).
